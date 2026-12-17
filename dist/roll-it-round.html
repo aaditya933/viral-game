@@ -1537,8 +1537,13 @@ window.RIR_SHAPES = [{"n":"Italy","e":"🇮🇹","k":"c","f":1,"s":"HB0eHyAhIiMk
   }
 
   // ---------- sharing ----------
+  // Where share and challenge links point. Set this when you host the game (for example on your own
+  // domain); inside a portal iframe the page's own address is not shareable, so it stays empty there.
+  const CANONICAL_URL = '';
+  const IN_FRAME = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
   function gameUrl() {
-    if (!/^https?:$/.test(location.protocol)) return '';
+    if (CANONICAL_URL) return CANONICAL_URL;
+    if (IN_FRAME || !/^https?:$/.test(location.protocol)) return '';
     return location.origin + location.pathname;
   }
 
@@ -1673,6 +1678,7 @@ window.RIR_SHAPES = [{"n":"Italy","e":"🇮🇹","k":"c","f":1,"s":"HB0eHyAhIiMk
       if (e && e.name === 'AbortError') return;
     }
     const ok = await copyText(text);
+    if (IN_FRAME) { toast(ok ? 'Result copied! Paste it anywhere.' : 'Could not copy'); return; }
     if (blob) {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -1687,7 +1693,7 @@ window.RIR_SHAPES = [{"n":"Italy","e":"🇮🇹","k":"c","f":1,"s":"HB0eHyAhIiMk
     const text = shareText(true);
     if (!challengeUrl()) {
       const ok = await copyText(text);
-      toast(ok ? 'Copied! (Put the game online to send challenge links.)' : 'Could not copy');
+      toast(ok ? 'Result copied! (Challenge links work once the game is hosted online.)' : 'Could not copy');
       return;
     }
     try {
