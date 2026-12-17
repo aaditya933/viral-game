@@ -151,6 +151,8 @@ function encode(sig) {
 }
 
 // --- fun shapes (parametric) ------------------------------------------------------------------
+// Only shapes with strong features: near-circles (egg, lemon...) would steal every match from
+// the countries, which are the point of the game.
 function polyFromFn(fn, n = 360) {
   const p = [];
   for (let i = 0; i < n; i++) p.push(fn((i / n) * Math.PI * 2));
@@ -159,17 +161,11 @@ function polyFromFn(fn, n = 360) {
 const FUN = [
   ['a heart', '❤️', polyFromFn(t => [16 * Math.sin(t) ** 3,
     -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))])],
-  ['an egg', '🥚', polyFromFn(t => [Math.cos(t) * (1 + 0.18 * Math.sin(t)) * 0.8, Math.sin(t)])],
-  ['a mango', '🥭', polyFromFn(t => [Math.cos(t) * (1 + 0.25 * Math.sin(t)) * 0.72 + 0.15 * Math.sin(t) ** 2, Math.sin(t)])],
-  ['a cloud', '☁️', polyFromFn(t => { const r = 1 + 0.12 * Math.abs(Math.sin(3 * t)); return [r * Math.cos(t) * 1.4, r * Math.sin(t) * 0.8]; })],
   ['Pac-Man', '🟡', polyFromFn(t => { const a = ((t + Math.PI) % (Math.PI * 2)) - Math.PI; const r = Math.abs(a) < 0.55 ? 0.15 : 1; return [r * Math.cos(t), r * Math.sin(t)]; })],
   ['a star', '⭐', polyFromFn(t => { const r = 0.62 + 0.38 * Math.cos(5 * t) ** 2; return [r * Math.cos(t), r * Math.sin(t)]; })],
   ['a flower', '🌸', polyFromFn(t => { const r = 0.75 + 0.25 * Math.cos(6 * t); return [r * Math.cos(t), r * Math.sin(t)]; })],
-  ['a guitar pick', '🎸', polyFromFn(t => { const r = 1 + 0.16 * Math.cos(3 * t); return [r * Math.cos(t), r * Math.sin(t)]; })],
   ['a rugby ball', '🏉', polyFromFn(t => [Math.cos(t) * 1.6, Math.sin(t) * 0.85])],
-  ['a kidney bean', '🫘', polyFromFn(t => { const r = 1 - 0.3 * Math.exp(-((t - Math.PI / 2) ** 2) * 3); return [r * Math.cos(t) * 1.35, r * Math.sin(t)]; })],
   ['a pizza slice', '🍕', [[0, -1.5], [0.8, 0.75], [0.4, 0.9], [0, 0.95], [-0.4, 0.9], [-0.8, 0.75]]],
-  ['a lemon', '🍋', polyFromFn(t => { const r = 1 + 0.25 * Math.exp(-((Math.cos(t) - 1) ** 2) * 40) + 0.25 * Math.exp(-((Math.cos(t) + 1) ** 2) * 40); return [r * Math.cos(t) * 1.15, r * Math.sin(t) * 0.85]; })],
 ];
 
 // --- build ------------------------------------------------------------------------------------

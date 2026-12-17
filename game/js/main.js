@@ -574,11 +574,11 @@
     if (m.roundness >= 0.95) {
       looks = { name: 'the Full Moon', emoji: '🌕', similarity: m.roundness, circle: true };
     } else {
-      const best = RIR.matchShape(m.sig);
-      if (best && best.similarity >= 0.42) looks = best;
+      const best = RIR.matchShape(m.sig, { rnd: RIR.rng((S.seed ^ (m.score * 7919)) >>> 0) });
+      if (best && best.similarity >= 0.3) looks = best;
       else looks = { name: 'a potato', emoji: '🥔', similarity: 0, potato: true };
     }
-    const label = looks.circle ? null : (looks.kind === 's' ? looks.name : looks.name);
+    const label = looks.circle ? null : looks.name;
     const rnd = RIR.rng(S.seed + m.score);
     const line = RIR.judgeLine(mode, m.score, label, rnd);
     return { m, looks, line, mode, daily: S.daily, seed: S.seed };
@@ -943,7 +943,7 @@
   })();
 
   // test hook for automated checks (no effect on gameplay)
-  window.__RIR_TEST__ = { S, startMode, cookIt, shareText, roll: (x, y, dx, dy, s) => S.dough.roll(x, y, dx, dy, s, PIN_HALF) };
+  window.__RIR_TEST__ = { S, startMode, cookIt, shareText, shareImage, roll: (x, y, dx, dy, s) => S.dough.roll(x, y, dx, dy, s, PIN_HALF) };
 
   requestAnimationFrame(frame);
 })();

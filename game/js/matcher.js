@@ -77,30 +77,37 @@
   RIR.matchShape = function (sig, opts) {
     opts = opts || {};
     const n = sig.length;
+    const a = new Float32Array(n);
     let devA = 0;
-    for (let i = 0; i < n; i++) devA += (sig[i] - 1) ** 2;
+    for (let i = 0; i < n; i++) { a[i] = sig[i] - 1; devA += a[i] * a[i]; }
     devA = Math.sqrt(devA);
-    let best = null;
+    const found = [];
     for (const s of shapes()) {
       if (opts.exclude && opts.exclude(s)) continue;
       const b = s.sig;
       if (b.length !== n) continue;
-      let bestD = Infinity, bestK = 0;
+      // best rotation by pattern correlation of the bumps and dents
+      let bestC = -2, bestK = 0;
       for (let k = 0; k < n; k++) {
-        let d = 0;
-        for (let i = 0; i < n; i++) {
-          const e = sig[i] - b[(i + k) % n];
-          d += e * e;
-          if (d >= bestD) break;
-        }
-        if (d < bestD) { bestD = d; bestK = k; }
+        let dot = 0;
+        for (let i = 0; i < n; i++) dot += a[i] * (b[(i + k) % n] - 1);
+        const c = dot / (devA * s.dev + 1e-9);
+        if (c > bestC) { bestC = c; bestK = k; }
       }
-      const sim = 1 - Math.sqrt(bestD) / (devA + s.dev + 1e-6);
-      const ranked = sim + (s.famous ? 0.04 : 0);
-      if (!best || ranked > best.ranked) {
-        best = { name: s.name, emoji: s.emoji, kind: s.kind, similarity: sim, ranked, rot: bestK, sig: b };
-      }
+      let d = 0;
+      for (let i = 0; i < n; i++) { const e = sig[i] - b[(i + bestK) % n]; d += e * e; }
+      const close = 1 - Math.sqrt(d) / (devA + s.dev + 1e-6);
+      // similarity: mostly "same pattern of bumps", partly "same amount of bumpiness"
+      const sim = Math.max(0, 0.65 * bestC + 0.35 * close);
+      // countries and US states are the joke, so they win close calls; famous ones a bit more
+      const ranked = sim + (s.kind === 'f' ? -0.06 : 0) + (s.famous ? 0.04 : 0);
+      found.push({ name: s.name, emoji: s.emoji, kind: s.kind, similarity: sim, ranked, rot: bestK, sig: b });
     }
-    return best;
+    if (!found.length) return null;
+    found.sort((x, y) => y.ranked - x.ranked);
+    // near-ties: pick one of them with the dough's own seed, so results vary but stay repeatable
+    const top = found.filter(f => f.ranked >= found[0].ranked - 0.04).slice(0, 5);
+    const pick = opts.rnd ? top[Math.floor(opts.rnd() * top.length)] : top[0];
+    return pick;
   };
 })(typeof window !== 'undefined' ? window : globalThis);
