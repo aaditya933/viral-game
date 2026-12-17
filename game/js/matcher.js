@@ -48,7 +48,9 @@
     let mean = 0;
     for (const v of out) mean += v;
     mean /= n;
-    return out.map(v => v / (mean || 1));
+    const sig = out.map(v => v / (mean || 1));
+    sig.mean = mean; sig.cx = cx; sig.cy = cy; // for drawing overlays
+    return sig;
   };
 
   let decoded = null;

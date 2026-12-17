@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Roll It Round – roll a perfect circle (or a country)</title>
+  <meta name="description" content="Roll dough into a perfect circle and get your roundness score. Not round? Find out which country or US state you rolled. New Daily Dough every day.">
+  <meta property="og:title" content="Roll It Round">
+  <meta property="og:description" content="Roll a perfect circle. Or find out which country you rolled.">
+  <meta name="theme-color" content="#f7c88d">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%AB%93%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="game" aria-label="Rolling board"></canvas>
+
+  <!-- in-game HUD -->
+  <div id="hud" class="hidden">
+    <button id="btn-back" class="icon-btn" aria-label="Back to menu">✕</button>
+    <div class="hud-center">
+      <div id="hud-mode">Roti</div>
+      <div id="hud-round"><span id="round-val">--</span><span class="pct">%</span><small>round</small></div>
+      <div class="size-meter" aria-hidden="true"><div id="size-fill"></div><div class="size-target"></div></div>
+      <div id="size-label">Roll it bigger</div>
+    </div>
+    <button id="btn-sound" class="icon-btn" aria-label="Toggle sound">🔊</button>
+  </div>
+  <div id="controls" class="hidden">
+    <button id="btn-reset" class="btn ghost">↺ New dough</button>
+    <button id="btn-done" class="btn primary">Cook it! 🔥</button>
+  </div>
+  <div id="hint" class="hidden"><span class="hand">👆</span> Drag across the dough to roll it</div>
+  <div id="banner" class="hidden"></div>
+
+  <!-- menu -->
+  <section id="menu" class="screen">
+    <div class="menu-inner">
+      <h1 class="logo"><span class="logo-roll">Roll It</span><span class="logo-round">Round</span></h1>
+      <p class="tagline">Roll a perfect circle.<br>Or find out which country you rolled. 🗺️</p>
+      <button class="btn daily" data-mode="daily">
+        <span class="daily-title">🌍 Daily Dough <span id="daily-num"></span></span>
+        <small id="daily-status">Same dough for everyone today</small>
+      </button>
+      <div class="mode-grid">
+        <button class="btn mode" data-mode="roti"><span class="m-emoji">🫓</span>Roti<small>Mummy judges</small><span class="best" data-best="roti"></span></button>
+        <button class="btn mode" data-mode="tortilla"><span class="m-emoji">🌮</span>Tortilla<small>Abuela judges</small><span class="best" data-best="tortilla"></span></button>
+        <button class="btn mode" data-mode="pizza"><span class="m-emoji">🍕</span>Pizza<small>Nonna judges</small><span class="best" data-best="pizza"></span></button>
+      </div>
+      <div class="menu-row">
+        <button id="btn-how" class="btn ghost">❓ How to play</button>
+        <button id="btn-sound-menu" class="btn ghost" aria-label="Toggle sound">🔊 Sound</button>
+      </div>
+      <p id="streak" class="streak"></p>
+    </div>
+  </section>
+
+  <!-- how to play -->
+  <section id="howto" class="screen hidden">
+    <div class="card howto-card">
+      <h2>How to play</h2>
+      <ol class="steps">
+        <li><b>Drag across the dough</b> to roll it. The edge in front of the rolling pin stretches out.</li>
+        <li><b>Roll toward the short, flat sides</b> to fix dents. Changing direction is the secret to a round roti.</li>
+        <li><b>Fill the dashed ring.</b> The size bar turns green when it's the right size.</li>
+        <li><b>Don't over-roll one spot</b> or that side gets thin and uneven.</li>
+        <li><b>Tap "Cook it!"</b> to get your score out of 1000: roundness, size and evenness.</li>
+        <li><b>Not round?</b> The game tells you which country or US state your dough looks like, and draws the map on it. 🗺️</li>
+      </ol>
+      <h3>Modes</h3>
+      <ul class="modes-list">
+        <li>🌍 <b>Daily Dough</b>: everyone in the world gets the same dough today. Your first try counts. Share it!</li>
+        <li>🫓 <b>Roti</b>, 🌮 <b>Tortilla</b>, 🍕 <b>Pizza</b>: free play with a new dough every time. Pizza dough is springy and shrinks back a little.</li>
+        <li>⚔️ <b>Challenge a friend</b>: send your link and they roll the exact same dough.</li>
+      </ul>
+      <p class="tip">Tip: long strokes from the middle make it bigger. Short strokes near the edge fix small dents.</p>
+      <button id="btn-how-close" class="btn primary">Let's roll!</button>
+    </div>
+  </section>
+
+  <!-- results -->
+  <section id="results" class="screen hidden">
+    <div class="card results-card">
+      <div id="res-title" class="res-title">Roti</div>
+      <canvas id="res-canvas" width="560" height="440"></canvas>
+      <div id="res-looks" class="res-looks"></div>
+      <div class="res-score"><span id="res-score">0</span><small>/1000</small></div>
+      <div id="res-rank" class="res-rank"></div>
+      <div class="res-stats">
+        <div><b id="res-round">0%</b><small>round</small></div>
+        <div><b id="res-size">0%</b><small>size</small></div>
+        <div><b id="res-even">0%</b><small>even</small></div>
+      </div>
+      <div id="res-versus" class="res-versus hidden"></div>
+      <div class="judge"><span id="judge-face" class="judge-face">👩🏽‍🍳</span><p><b id="judge-name">Mummy</b><span id="judge-line"></span></p></div>
+      <div class="res-buttons">
+        <button id="btn-share" class="btn primary">Share 📤</button>
+        <button id="btn-challenge" class="btn">⚔️ Challenge</button>
+      </div>
+      <div class="res-buttons">
+        <button id="btn-again" class="btn">↺ Roll again</button>
+        <button id="btn-copy" class="btn ghost">Copy</button>
+        <button id="btn-menu" class="btn ghost">Menu</button>
+      </div>
+      <div id="daily-next" class="daily-next"></div>
+    </div>
+  </section>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/shapes-data.js"></script>
+  <script src="js/matcher.js"></script>
+  <script src="js/dough.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/modes.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

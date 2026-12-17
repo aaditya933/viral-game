@@ -5,7 +5,7 @@ import vm from 'node:vm';
 const ctx = { console, Buffer, Math, Float32Array, Array, Object, Infinity, Number };
 ctx.window = ctx;
 vm.createContext(ctx);
-for (const f of ['shapes-data.js', 'matcher.js', 'dough.js']) {
+for (const f of ['shapes-data.js', 'matcher.js', 'dough.js', 'modes.js']) {
   vm.runInContext(readFileSync(new URL(`../game/js/${f}`, import.meta.url), 'utf8'), ctx, { filename: f });
 }
 const RIR = ctx.RIR;
@@ -88,6 +88,27 @@ console.log(`      scribble looks like ${mm.emoji} ${mm.name} (${(mm.similarity 
 const t0 = Date.now();
 for (let i = 0; i < 5; i++) RIR.matchShape(mw.sig);
 check('matcher is fast', (Date.now() - t0) / 5 < 150, `${((Date.now() - t0) / 5).toFixed(0)} ms per match`);
+
+// 7. every mode can reach its target size before the dough hits its thinnest allowed thickness,
+//    and a careful roller scores well in every mode
+for (const id of Object.keys(RIR.MODES)) {
+  const M = RIR.MODES[id];
+  const tAtTarget = (M.startR / M.targetR) ** 2;
+  const d = new RIR.Dough({ seed: 5, startR: M.startR, targetR: M.targetR, ease: M.ease, minT: M.minT, spring: M.spring });
+  for (let pass = 0; pass < 400 && d.metrics().sizeRatio < 0.99; pass++) {
+    let minI = 0;
+    for (let i = 0; i < d.N; i++) if (d.r[i] < d.r[minI]) minI = i;
+    const th = minI * d.dth, dx = Math.cos(th), dy = Math.sin(th);
+    d.beginStroke();
+    for (let s = 0; s < 25; s++) { const p = (s / 25) * d.r[minI] * 0.9; d.roll(dx * p, dy * p, dx, dy, 0.012, 0.3); }
+    d.endStroke();
+  }
+  const m = d.metrics();
+  check(`${id}: target size is reachable and a careful roll scores well`, tAtTarget > M.minT && m.score > 880,
+    `thickness at target ${tAtTarget.toFixed(2)} > min ${M.minT}, score ${m.score}`);
+}
+const seeds = [1, 2, 3, 400].map(n => RIR.dailySeed(n));
+check('daily seeds are positive and differ', seeds.every(s => s > 0) && new Set(seeds).size === seeds.length, seeds.join(', '));
 
 if (failed) { console.log(`\n${failed} check(s) failed`); process.exit(1); }
 console.log('\nall checks passed');

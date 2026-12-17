@@ -129,11 +129,16 @@
         if (delta[i] > 0) { this.r[i] += delta[i]; moved += delta[i]; }
       }
       // cohesion: dough edges pull towards their neighbours a little
-      const smooth = Math.min(0.2, s * 3);
+      // (a soft triangle kernel over +-12 degrees, scaled by how far the pin moved)
+      const smooth = Math.min(0.2, s * 3) * 1.1;
       const old = Float32Array.from(this.r);
       for (let i = 0; i < N; i++) {
-        const a = old[(i - 1 + N) % N], b = old[(i + 1) % N];
-        this.r[i] += smooth * ((a + b) / 2 - old[i]);
+        let acc = 0, wsum = 0;
+        for (let k = -6; k <= 6; k++) {
+          const w = 1 - Math.abs(k) / 7;
+          acc += old[(i + k + N) % N] * w; wsum += w;
+        }
+        this.r[i] += smooth * (acc / wsum - old[i]);
       }
       // dough under the pin spreads thickness to its neighbours a little
       const vold = Float32Array.from(this.vol);
