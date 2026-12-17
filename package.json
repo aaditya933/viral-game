@@ -1,0 +1,16 @@
+{
+  "name": "roll-it-round",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Roll It Round - roll a perfect circle, or find out which country you rolled. Pure HTML5.",
+  "scripts": {
+    "shapes": "node tools/build-shapes.mjs",
+    "build": "node tools/build-single.mjs",
+    "test": "node tools/test-logic.mjs"
+  },
+  "devDependencies": {
+    "topojson-client": "^3.1.0",
+    "us-atlas": "^3.0.1",
+    "world-atlas": "^2.0.2"
+  }
+}
